@@ -2,7 +2,12 @@
 
 A STAT 5702 (Exploratory Data Analysis and Visualization) final project that uses the MTA's own open data to show what causes New York City subway delays, how that has changed since 2020, and how one disruption can affect several lines at once.
 
-**Website:** an interactive subway station where each train opens its line's delay record, plus a dashboard of incidents by cause and by line. It lives in [`docs/`](docs/) and can be served with GitHub Pages.
+The project has two main parts:
+
+- **The website** ([`docs/`](docs/)): an interactive subway station where each train opens its line's delay record, plus a dashboard of incidents by cause and by line. It can be served with GitHub Pages.
+- **The report** ([`report/final-report.pdf`](report/final-report.pdf)): the full write-up of our research questions, figures, findings and limitations.
+
+The notebook in `notebooks/` is a working sandbox where we explored the data and drafted figures.
 
 ## Main findings
 
@@ -10,8 +15,6 @@ A STAT 5702 (Exploratory Data Analysis and Visualization) final project that use
 - **Crew shortages were a one-year shock.** Crew availability made up 35% of incidents in 2021 and 7 to 10% from 2022 on.
 - **Equipment and infrastructure problems keep growing,** from about 820 incidents a month in 2020 to about 1,480 in 2026 (18% to 25% of all incidents), even as overall incidents fell in 2025.
 - **Lines that share track are disrupted together.** 42% of unplanned incidents in the MTA's service alerts affected more than one line, led by the 2/3, 4/5 and A/C pairs.
-
-The full analysis is in [`report/final-report.pdf`](report/final-report.pdf).
 
 ## Data
 
@@ -27,13 +30,13 @@ Both are published by the Metropolitan Transportation Authority on the New York 
 ```
 data/        incident counts (the service alerts CSV is downloaded separately)
 docs/        the website: index.html, data.json, and build_data.py
-notebooks/   analysis notebook
+notebooks/   sandbox notebook for exploring the data and drafting figures
 report/      project proposal and final report
 ```
 
-## Running the notebook
+## The sandbox notebook
 
-`notebooks/exploration.ipynb` was written in Google Colab and reads `/content/subway_incidents.csv` and `/content/MTA_Service_Alerts.csv`. Upload both files to Colab, or change those paths to `data/...` to run it locally.
+`notebooks/exploration.ipynb` is where we explored the data and drafted figures before adding them to the report and website. It was written in Google Colab and reads `/content/subway_incidents.csv` and `/content/MTA_Service_Alerts.csv`. Upload both files to Colab, or change those paths to `data/...` to run it locally.
 
 ## Reproducing the website data
 
