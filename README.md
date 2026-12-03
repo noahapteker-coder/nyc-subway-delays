@@ -31,6 +31,10 @@ notebooks/   analysis notebook
 report/      project proposal and final report
 ```
 
+## Running the notebook
+
+`notebooks/exploration.ipynb` was written in Google Colab and reads `/content/subway_incidents.csv` and `/content/MTA_Service_Alerts.csv`. Upload both files to Colab, or change those paths to `data/...` to run it locally.
+
 ## Reproducing the website data
 
 `docs/build_data.py` rebuilds `docs/data.json` from the two datasets:
