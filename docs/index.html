@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Why the Train Is Late</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: a station you can walk into, then a plain-spoken service board for riders.
+   IDEA: the subway platform; each train opens its line's record, and a dashboard below reads like the station's information board.
+   PICTURE: simple subway cars on tracks; below, charts of incidents by cause and by line.
+   COLOUR and TYPE: tiled wall, sign black, platform yellow, official route colours; Inter Tight for signs, Inter for text.
+   LAYOUT: sign, platform of trains, then the dashboard; a side panel (bottom sheet on phones) holds each line's details. */
+:root {
+  --tile: #eceeeb; --grout: #dcdfdb;
+  --sign: #111213; --sign-ink: #ffffff;
+  --bed: #2a2c2f; --bed-2: #232528; --rail: #8b9096; --edge: #f0c419;
+  --ink: #141517; --muted: #5d6267; --panel: #ffffff; --rule: #dfe2e4; --soft: #f5f6f4;
+  --steel: #cfd3d7; --steel-dark: #969ca3; --glass: #252b31;
+  --up: #b3261e; --down: #1d7a46;
+  --f-display: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --f-body: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; overflow-x: clip;
+  background-color: var(--tile);
+  background-image: linear-gradient(var(--grout) 1px, transparent 1px), linear-gradient(90deg, var(--grout) 1px, transparent 1px);
+  background-size: 48px 24px;
+  color: var(--ink); font: 400 16px/1.55 var(--f-body); -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 1120px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3, h4 { font-family: var(--f-display); margin: 0; text-wrap: balance; }
+p { margin: 0; }
+:focus-visible { outline: 3px solid #0039a6; outline-offset: 3px; }
+button, select { font: inherit; }
+
+.sign { background: var(--sign); color: var(--sign-ink); position: relative; }
+.sign::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: var(--sign-ink); }
+
+.bullet {
+  --b: #808183; display: inline-grid; place-items: center; flex: none;
+  width: 1.8em; height: 1.8em; border-radius: 50%; background: var(--b); color: #fff;
+  font: 700 1em/1 var(--f-display); letter-spacing: -.02em;
+}
+.bullet.yellow { color: #111; }
+
+/* header */
+.station-sign { padding-block: 26px 22px; }
+.station-sign .wrap { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; }
+.station-sign h1 { font-size: clamp(30px, 5vw, 52px); font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.station-sign nav { display: flex; gap: 18px; font: 600 14px/1 var(--f-display); margin-top: 14px; }
+.station-sign nav a { color: var(--sign-ink); opacity: .8; text-decoration: none; }
+.station-sign nav a:hover { opacity: 1; text-decoration: underline; }
+.station-sign .all { display: flex; flex-wrap: wrap; gap: 5px; font-size: 13px; max-width: 420px; }
+
+.intro { padding-block: 28px 22px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; justify-content: space-between; }
+.intro h2 { font-size: clamp(22px, 3vw, 28px); letter-spacing: -.02em; }
+.intro p { color: var(--muted); max-width: 60ch; }
+.pill-btn {
+  appearance: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 40px;
+  border: 1.5px solid var(--ink); border-radius: 999px; background: var(--panel); color: var(--ink);
+  padding: 8px 14px; font: 600 13px/1 var(--f-display);
+}
+.pill-btn:hover { background: var(--ink); color: var(--panel); }
+@media (prefers-reduced-motion: reduce) { #replay { display: none; } }
+
+/* platform */
+.platform { background: var(--bed); border-top: 10px solid var(--edge); padding-block: 8px 40px; overflow: hidden; }
+.platform::before { content: ""; display: block; height: 10px; margin-top: -18px; background: radial-gradient(circle, rgba(0,0,0,.22) 1.6px, transparent 2px) 0 0 / 10px 10px; }
+.track { padding-block: 26px 6px; border-bottom: 1px dashed rgba(255,255,255,.08); }
+.track:last-child { border-bottom: 0; }
+.track-sign {
+  display: inline-flex; align-items: center; gap: 10px; background: var(--sign); color: var(--sign-ink);
+  padding: 9px 14px 8px; border-radius: 3px; position: relative; font: 600 14px/1.1 var(--f-display);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.12);
+}
+.track-sign::before { content: ""; position: absolute; left: 0; right: 0; top: 3px; height: 1.5px; background: var(--sign-ink); opacity: .9; }
+.track-sign .bullets { display: inline-flex; gap: 4px; font-size: 12px; }
+.track-sign small { color: #a9aeb3; font-weight: 500; }
+.rails {
+  position: relative; margin-top: 14px; display: flex; flex-wrap: wrap; gap: 18px 14px; padding-bottom: 10px;
+  background:
+    linear-gradient(var(--rail), var(--rail)) 0 calc(100% - 12px) / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg, var(--bed-2) 0 10px, transparent 10px 26px) 0 calc(100% - 6px) / 100% 12px no-repeat;
+}
+.train { --c: #808183; appearance: none; border: 0; background: none; padding: 0; cursor: pointer; width: 168px; max-width: 100%; transition: transform .35s cubic-bezier(.2,.8,.2,1), filter .2s; border-radius: 8px; }
+.train svg { display: block; width: 100%; height: auto; overflow: visible; }
+.train:hover { transform: translateY(-3px); }
+.train[aria-pressed="true"] { transform: translateX(10px); filter: drop-shadow(0 0 10px var(--c)); }
+@media (prefers-reduced-motion: reduce) { .train, .train:hover, .train[aria-pressed="true"] { transition: none; transform: none; } }
+
+/* dashboard */
+.dash { padding-block: 44px 56px; display: grid; gap: 22px; }
+.dash-head { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: end; justify-content: space-between; }
+.dash-head h2 { font-size: clamp(26px, 3.6vw, 40px); line-height: 1.08; letter-spacing: -.025em; max-width: 24ch; }
+.dash-head p { color: var(--muted); max-width: 60ch; margin-top: 8px; }
+.lookup { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--sign); color: var(--sign-ink); padding: 12px 14px; border-radius: 6px; }
+.lookup label { font: 600 14px/1 var(--f-display); }
+select { min-height: 40px; font-size: 16px; border: 1.5px solid var(--rule); border-radius: 6px; padding: 6px 10px; background: var(--panel); color: var(--ink); }
+
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.kpi { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 16px 18px; display: grid; gap: 6px; align-content: start; }
+.kpi .lab { font: 600 13px/1.3 var(--f-display); color: var(--muted); }
+.kpi .num { font: 800 clamp(26px, 3vw, 34px)/1.05 var(--f-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.kpi .sub { font-size: 14px; color: var(--muted); }
+.chg { font-weight: 600; white-space: nowrap; }
+.chg.up { color: var(--up); } .chg.down { color: var(--down); }
+
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 20px; display: grid; gap: 14px; align-content: start; }
+.card h3 { font-size: 20px; letter-spacing: -.01em; }
+.card .note { font-size: 13px; color: var(--muted); }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { appearance: none; display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 6px 12px 6px 9px; border-radius: 999px; border: 1.5px solid var(--rule); background: var(--panel); color: var(--ink); font: 500 13px/1 var(--f-display); cursor: pointer; }
+.chip i { width: 11px; height: 11px; border-radius: 50%; background: var(--k); }
+.chip[aria-pressed="false"] { opacity: .45; }
+.seg { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 999px; overflow: hidden; }
+.seg button { appearance: none; border: 0; background: transparent; color: var(--ink); padding: 8px 14px; min-height: 36px; font: 600 13px/1 var(--f-display); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.fig { position: relative; height: 320px; }
+.fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.fig text { font: 500 12px var(--f-display); fill: var(--muted); }
+.tip { position: absolute; z-index: 5; pointer-events: none; background: var(--sign); color: #fff; border-radius: 5px; padding: 9px 11px; font: 500 12.5px/1.45 var(--f-display); min-width: 200px; box-shadow: 0 10px 24px -12px rgba(0,0,0,.5); }
+.tip b { display: block; margin-bottom: 3px; }
+.tip .r { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.tip .r i { width: 9px; height: 9px; border-radius: 50%; }
+.tip .r em { font-style: normal; font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 500 13px/1.3 var(--f-display); color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 11px; height: 11px; border-radius: 2px; background: var(--k); }
+
+.rank { display: grid; gap: 4px; }
+.rank button { appearance: none; display: grid; grid-template-columns: 30px minmax(0, 1fr) 64px 58px; align-items: center; gap: 10px; width: 100%; border: 0; background: none; padding: 5px 4px; border-radius: 4px; cursor: pointer; text-align: left; color: var(--ink); font: 500 14px/1.2 var(--f-display); }
+.rank button:hover { background: var(--soft); }
+.rank .bar { height: 14px; border-radius: 2px; background: var(--c); }
+.rank .val { text-align: right; font-variant-numeric: tabular-nums; }
+.rank .chg { text-align: right; font-size: 13px; }
+
+.gloss { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 22px; margin: 0; }
+.gloss div { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 2px 10px; }
+.gloss i { width: 12px; height: 12px; border-radius: 50%; background: var(--k); margin-top: 5px; }
+.gloss dt { font: 600 15px/1.35 var(--f-display); }
+.gloss dd { grid-column: 2; margin: 0; font-size: 14px; color: var(--muted); }
+
+/* line panel */
+.scrim { position: fixed; inset: 0; z-index: 30; background: rgba(10,11,12,.35); opacity: 0; pointer-events: none; transition: opacity .25s; }
+.scrim.open { opacity: 1; pointer-events: auto; }
+.panel {
+  position: fixed; z-index: 31; top: 0; right: 0; bottom: 0; width: min(460px, 100%);
+  background: var(--panel); color: var(--ink); border-left: 8px solid var(--c, #808183);
+  transform: translateX(105%); transition: transform .32s cubic-bezier(.2,.8,.2,1); overflow-y: auto;
+  padding: calc(24px + env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) 24px;
+  display: grid; align-content: start; gap: 22px; box-shadow: -20px 0 40px -24px rgba(0,0,0,.5);
+}
+.panel.open { transform: none; }
+@media (prefers-reduced-motion: reduce) { .panel, .scrim { transition: none; } }
+.panel-top { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.panel .big { font-size: 34px; }
+.close { appearance: none; border: 1.5px solid var(--rule); background: var(--panel); color: var(--ink); width: 44px; height: 44px; border-radius: 50%; cursor: pointer; font: 600 20px/1 var(--f-display); }
+.close:hover { border-color: var(--ink); }
+.panel h3 { font-size: 26px; letter-spacing: -.02em; line-height: 1.15; }
+.panel h4 { font-size: 15px; margin-bottom: 8px; }
+.panel .trunk { color: var(--muted); font: 500 14px/1.4 var(--f-display); margin-top: 6px; }
+.route { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0 12px; }
+.route .stop { display: contents; }
+.route .dot { position: relative; display: grid; justify-items: center; }
+.route .dot::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--panel); border: 4px solid var(--c, #808183); margin-top: 4px; z-index: 1; }
+.route .stop:first-child .dot::after { content: ""; position: absolute; top: 12px; bottom: -12px; width: 5px; background: var(--c, #808183); }
+.route .name { font: 600 16px/1.35 var(--f-display); padding-bottom: 22px; }
+.route .stop:last-child .name { padding-bottom: 0; }
+.route .name small { display: block; color: var(--muted); font: 500 12px/1.4 var(--f-body); }
+dl.facts { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 18px; border-top: 1px solid var(--rule); padding-top: 18px; }
+dl.facts dt { color: var(--muted); font: 600 13px/1.6 var(--f-display); }
+dl.facts dd { margin: 0; font-weight: 500; }
+.boroughs { display: flex; flex-wrap: wrap; gap: 6px; }
+.boroughs span { border: 1.5px solid var(--rule); border-radius: 999px; padding: 1px 10px; font: 500 13px/1.6 var(--f-display); }
+.siblings { display: flex; flex-wrap: wrap; gap: 6px; font-size: 14px; }
+.siblings button { appearance: none; border: 0; padding: 0; background: none; cursor: pointer; border-radius: 50%; }
+.ld { border-top: 1px solid var(--rule); padding-top: 18px; display: grid; gap: 20px; }
+.lstats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.lstats div { background: var(--soft); border-radius: 6px; padding: 10px 12px; }
+.lstats b { display: block; font: 800 22px/1.1 var(--f-display); font-variant-numeric: tabular-nums; }
+.lstats span { font-size: 12.5px; color: var(--muted); line-height: 1.3; display: block; margin-top: 3px; }
+.spark { position: relative; height: 130px; }
+.spark svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.spark text { font: 500 11px var(--f-display); fill: var(--muted); }
+.cbars { display: grid; gap: 7px; }
+.cbar { display: grid; grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr) 3.2em; gap: 10px; align-items: center; font-size: 13.5px; }
+.cbar .track2 { position: relative; height: 12px; background: var(--soft); border-radius: 2px; }
+.cbar .fill { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--k); }
+.cbar .avg { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+.cbar .pct { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.together { display: grid; gap: 6px; font-size: 14px; }
+.together div { display: flex; align-items: center; gap: 10px; }
+.panel .fine { color: var(--muted); font-size: 13px; }
+
+footer { padding-block: 22px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: space-between; font: 500 13px/1.5 var(--f-display); }
+footer a { color: inherit; }
+
+@media (max-width: 900px) { .grid2 { grid-template-columns: minmax(0, 1fr); } .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gloss { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .train { width: calc(50% - 7px); }
+  .gloss { grid-template-columns: minmax(0, 1fr); }
+  .fig { height: 260px; }
+  .rank button { grid-template-columns: 28px minmax(0, 1fr) 52px 50px; gap: 8px; }
+  .panel { top: auto; left: 0; width: 100%; max-height: 85vh; border-left: 0; border-top: 8px solid var(--c, #808183); border-radius: 14px 14px 0 0; transform: translateY(105%);
+    padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+</style>
+</head>
+<body>
+
+<header class="sign station-sign">
+  <div class="wrap">
+    <div>
+      <h1>Why the Train Is Late</h1>
+      <nav aria-label="Sections"><a href="#platform">Trains</a><a href="#dashboard">Delay dashboard</a></nav>
+    </div>
+    <div class="all" id="allBullets" aria-hidden="true"></div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap intro" id="platform">
+    <h2>Choose a train</h2>
+    <p>Every subway line, parked by the trunk line it runs on. Click a train to see where it goes, when it runs and what has been delaying it.</p>
+    <button class="pill-btn" id="replay" type="button">Bring the trains in again</button>
+  </div>
+  <div class="platform"><div class="wrap" id="tracks"></div></div>
+
+  <section class="wrap dash" id="dashboard" aria-labelledby="dashTitle">
+    <div class="dash-head">
+      <div>
+        <h2 id="dashTitle">Incidents have held steady, but what causes them has changed</h2>
+        <p id="dashSub">Delay-causing incidents recorded by the MTA, January 2020 to the latest month available.</p>
+      </div>
+      <div class="lookup">
+        <label for="lineSelect">Check your line</label>
+        <select id="lineSelect"><option value="">Choose a line</option></select>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpis"><div class="kpi"><span class="lab">Loading the MTA data…</span></div></div>
+
+    <div class="card">
+      <div class="controls" style="justify-content: space-between">
+        <h3>Incidents per month, by cause</h3>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="fig" id="figMonths"></div>
+      <p class="note">Each line is one cause. Turn causes on and off to compare them. Service was cut sharply in spring 2020, and crew shortages peaked in 2021.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="controls" style="justify-content: space-between">
+          <h3>Which lines have the most incidents</h3>
+          <label class="sr" for="rankCause" style="position:absolute;left:-9999px">Cause</label>
+          <select id="rankCause"></select>
+        </div>
+        <div class="rank" id="rank"></div>
+        <p class="note">Average incidents per month over the last 12 months, and the change from the 12 months before. Tap a line to open it. Long, busy lines run more trains, so they naturally record more incidents.</p>
+      </div>
+      <div class="card">
+        <div class="controls" style="justify-content: space-between">
+          <h3>What causes incidents, year by year</h3>
+        </div>
+        <div class="fig" id="figShare"></div>
+        <div class="legend" id="shareLegend"></div>
+        <p class="note">Each bar is one year, split by cause, so every bar adds up to 100%. The latest year is partial.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>What the causes mean</h3>
+      <dl class="gloss" id="gloss"></dl>
+      <p class="note">These are the MTA's six reporting categories, described here in general terms. An incident is one event that delayed trains; the data does not say how long each delay lasted or how many riders it affected.</p>
+    </div>
+  </section>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle" aria-hidden="true">
+  <div class="panel-top">
+    <span class="bullet big" id="panelBullet"></span>
+    <button class="close" id="closePanel" type="button" aria-label="Close line details">×</button>
+  </div>
+  <div>
+    <h3 id="panelTitle"></h3>
+    <p class="trunk" id="panelTrunk"></p>
+  </div>
+  <div class="route" id="panelRoute"></div>
+  <dl class="facts" id="panelFacts"></dl>
+  <div class="ld" id="panelData"></div>
+  <p class="fine">Service patterns are simplified. Check mta.info for current service and planned work.</p>
+</aside>
+
+<footer class="sign">
+  <div class="wrap">
+    <span>Why the Train Is Late · STAT 5702 project</span>
+    <span>Data: <a href="https://data.ny.gov/d/g937-7k7c">MTA Subway Delay-Causing Incidents</a> and <a href="https://data.ny.gov/d/7kct-peq7">MTA Service Alerts</a>, NY Open Data</span>
+  </div>
+</footer>
+
+<script>
+{
+const TRUNKS = [
+  { id: "7av", name: "Broadway–Seventh Avenue", color: "#ee352e", lines: ["1", "2", "3"] },
+  { id: "lex", name: "Lexington Avenue", color: "#00933c", lines: ["4", "5", "6"] },
+  { id: "flush", name: "Flushing", color: "#b933ad", lines: ["7"] },
+  { id: "8av", name: "Eighth Avenue", color: "#0039a6", lines: ["A", "C", "E"] },
+  { id: "6av", name: "Sixth Avenue", color: "#ff6319", lines: ["B", "D", "F", "M"] },
+  { id: "cross", name: "Brooklyn–Queens Crosstown", color: "#6cbe45", lines: ["G"] },
+  { id: "nassau", name: "Nassau Street", color: "#996633", lines: ["J", "Z"] },
+  { id: "14st", name: "14 Street–Canarsie", color: "#a7a9ac", lines: ["L"] },
+  { id: "bway", name: "Broadway", color: "#fccc0a", lines: ["N", "Q", "R", "W"] },
+  { id: "shut", name: "Shuttles", color: "#808183", lines: ["S42", "SF", "SR"] },
+];
+const BX = "Bronx", MN = "Manhattan", BK = "Brooklyn", QN = "Queens";
+const LINES = {
+  "1": { name: "Broadway–Seventh Avenue Local", ends: ["Van Cortlandt Park–242 St", "South Ferry"], boroughs: [BX, MN], type: "Local", runs: "All times" },
+  "2": { name: "Seventh Avenue Express", ends: ["Wakefield–241 St", "Flatbush Av–Brooklyn College"], boroughs: [BX, MN, BK], type: "Express in Manhattan", runs: "All times" },
+  "3": { name: "Seventh Avenue Express", ends: ["Harlem–148 St", "New Lots Av"], boroughs: [MN, BK], type: "Express in Manhattan", runs: "All times; ends at Times Sq–42 St late nights" },
+  "4": { name: "Lexington Avenue Express", ends: ["Woodlawn", "Crown Hts–Utica Av"], boroughs: [BX, MN, BK], type: "Express in Manhattan and Brooklyn", runs: "All times; runs local to New Lots Av late nights" },
+  "5": { name: "Lexington Avenue Express", ends: ["Eastchester–Dyre Av", "Flatbush Av–Brooklyn College"], boroughs: [BX, MN, BK], type: "Express in Manhattan", runs: "All times; many trips end at Bowling Green, and late nights it runs only in the Bronx" },
+  "6": { name: "Lexington Avenue Local", ends: ["Pelham Bay Park", "Brooklyn Bridge–City Hall"], boroughs: [BX, MN], type: "Local; express in the Bronx at rush hours", runs: "All times" },
+  "7": { name: "Flushing Local", ends: ["Flushing–Main St", "34 St–Hudson Yards"], boroughs: [QN, MN], type: "Local, with rush-hour express trains in Queens", runs: "All times" },
+  "A": { name: "Eighth Avenue Express", ends: ["Inwood–207 St", "Far Rockaway or Ozone Park–Lefferts Blvd"], boroughs: [MN, BK, QN], type: "Express", runs: "All times; local late nights" },
+  "C": { name: "Eighth Avenue Local", ends: ["168 St", "Euclid Av"], boroughs: [MN, BK], type: "Local", runs: "All times except late nights" },
+  "E": { name: "Eighth Avenue Local", ends: ["Jamaica Center–Parsons/Archer", "World Trade Center"], boroughs: [QN, MN], type: "Local in Manhattan, express in Queens", runs: "All times" },
+  "B": { name: "Sixth Avenue Express", ends: ["Bedford Park Blvd", "Brighton Beach"], boroughs: [BX, MN, BK], type: "Express", runs: "Weekdays only, daytime and evenings" },
+  "D": { name: "Sixth Avenue Express", ends: ["Norwood–205 St", "Coney Island–Stillwell Av"], boroughs: [BX, MN, BK], type: "Express", runs: "All times" },
+  "F": { name: "Sixth Avenue Local", ends: ["Jamaica–179 St", "Coney Island–Stillwell Av"], boroughs: [QN, MN, BK], type: "Local in Manhattan and Brooklyn, express in Queens", runs: "All times" },
+  "M": { name: "Sixth Avenue Local", ends: ["Forest Hills–71 Av", "Middle Village–Metropolitan Av"], boroughs: [QN, MN, BK], type: "Local", runs: "All times; shorter route nights and weekends" },
+  "G": { name: "Brooklyn–Queens Crosstown Local", ends: ["Court Sq", "Church Av"], boroughs: [QN, BK], type: "Local; the only line that skips Manhattan", runs: "All times" },
+  "J": { name: "Nassau Street Local", ends: ["Jamaica Center–Parsons/Archer", "Broad St"], boroughs: [QN, BK, MN], type: "Local, with rush-hour skip-stop service alongside the Z", runs: "All times" },
+  "Z": { name: "Nassau Street Express", ends: ["Jamaica Center–Parsons/Archer", "Broad St"], boroughs: [QN, BK, MN], type: "Skip-stop", runs: "Rush hours only, in the peak direction" },
+  "L": { name: "14 Street–Canarsie Local", ends: ["8 Av", "Canarsie–Rockaway Pkwy"], boroughs: [MN, BK], type: "Local", runs: "All times" },
+  "N": { name: "Broadway Express", ends: ["Astoria–Ditmars Blvd", "Coney Island–Stillwell Av"], boroughs: [QN, MN, BK], type: "Express in Manhattan", runs: "All times" },
+  "Q": { name: "Second Avenue and Broadway Express", ends: ["96 St", "Coney Island–Stillwell Av"], boroughs: [MN, BK], type: "Express in Manhattan", runs: "All times" },
+  "R": { name: "Broadway Local", ends: ["Forest Hills–71 Av", "Bay Ridge–95 St"], boroughs: [QN, MN, BK], type: "Local", runs: "All times; shorter route late nights" },
+  "W": { name: "Broadway Local", ends: ["Astoria–Ditmars Blvd", "Whitehall St–South Ferry"], boroughs: [QN, MN], type: "Local", runs: "Weekdays only" },
+  "S42": { label: "S", name: "42 St Shuttle", ends: ["Times Sq–42 St", "Grand Central–42 St"], boroughs: [MN], type: "Shuttle, no intermediate stops", runs: "All times except late nights" },
+  "SF": { label: "S", name: "Franklin Avenue Shuttle", ends: ["Franklin Av", "Prospect Park"], boroughs: [BK], type: "Shuttle", runs: "All times" },
+  "SR": { label: "S", name: "Rockaway Park Shuttle", ends: ["Broad Channel", "Rockaway Park–Beach 116 St"], boroughs: [QN], type: "Shuttle", runs: "All times" },
+};
+// station line id -> line name in the incidents data
+const DATA_KEY = { J: "JZ", Z: "JZ", W: "N", S42: "S 42nd", SF: "S Fkln", SR: "S Rock" };
+const SHARED_NOTE = { J: "The MTA reports the J and Z together.", Z: "The MTA reports the J and Z together.", W: "The MTA counts W incidents with the N." };
+const CAUSE = {
+  "Infrastructure & Equipment": { name: "Equipment & infrastructure", color: "#d1495b", desc: "Problems with signals, track, switches, power or the trains themselves." },
+  "Planned ROW Work": { name: "Planned track work", color: "#e8a33d", desc: "Scheduled maintenance and construction on the tracks (the right of way)." },
+  "Police & Medical": { name: "Police & medical", color: "#00798c", desc: "Sick or injured riders, police activity and people on the tracks." },
+  "Crew Availability": { name: "Crew shortages", color: "#30638e", desc: "Not enough train operators or conductors available to run service." },
+  "Operating Conditions": { name: "Operating conditions", color: "#6a4c93", desc: "Problems in day-to-day running of service, such as train traffic." },
+  "External Factors": { name: "External factors", color: "#8d99ae", desc: "Causes outside the subway, such as severe weather." },
+};
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MONTHS_LONG = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+const division = (id) => (/^[1-7]$/.test(id) || id === "S42" ? "A Division (IRT)" : "B Division (BMT / IND)");
+const trunkOf = (id) => TRUNKS.find((t) => t.lines.includes(id));
+const label = (id) => LINES[id].label || id;
+const isYellow = (c) => c === "#fccc0a";
+const fmt = (n) => Math.round(n).toLocaleString("en-US");
+const bulletHTML = (id, extra = "") => { const c = trunkOf(id).color; return `<span class="bullet ${isYellow(c) ? "yellow" : ""} ${extra}" style="--b:${c}">${label(id)}</span>`; };
+const chg = (now, before) => {
+  if (!before) return "";
+  const p = Math.round((now / before - 1) * 100);
+  return `<span class="chg ${p > 0 ? "up" : p < 0 ? "down" : ""}">${p > 0 ? "▲ " : p < 0 ? "▼ " : ""}${Math.abs(p)}%</span>`;
+};
+const monthName = (m) => MONTHS[+m.slice(5) - 1] + " " + m.slice(0, 4);
+const svgEl = (tag, attrs = {}, text) => {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (text != null) el.textContent = text;
+  return el;
+};
+const niceMax = (v) => { const p = 10 ** Math.floor(Math.log10(v)); for (const m of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p; return 10 * p; };
+
+function trainSVG(id) {
+  const c = trunkOf(id).color, txt = isYellow(c) ? "#111" : "#fff";
+  const windows = [0, 1, 2, 3].map((i) => `<rect x="${16 + i * 25}" y="15" width="16" height="12" rx="2" fill="var(--glass)"/>`).join("");
+  return `<svg viewBox="0 0 168 64" aria-hidden="true">
+    <rect x="4" y="8" width="160" height="42" rx="8" fill="var(--steel)" stroke="var(--steel-dark)" stroke-width="1.5"/>
+    <rect x="10" y="5" width="140" height="5" rx="2.5" fill="var(--steel-dark)"/>${windows}
+    <rect x="118" y="13" width="14" height="30" rx="2" fill="#aeb3b9"/>
+    <line x1="125" y1="13" x2="125" y2="43" stroke="var(--steel-dark)" stroke-width="1"/>
+    <path d="M139 14 h14 a6 6 0 0 1 6 6 v6 h-20 z" fill="var(--glass)"/>
+    <rect x="4" y="37" width="112" height="5" fill="${c}"/>
+    <circle cx="149" cy="38" r="8.5" fill="${c}" stroke="#fff" stroke-width="1.5"/>
+    <text x="149" y="42" text-anchor="middle" font-family="Inter Tight, Helvetica, Arial, sans-serif" font-weight="700" font-size="11" fill="${txt}">${label(id)}</text>
+    <rect x="18" y="50" width="34" height="5" rx="2" fill="#3b4046"/><rect x="116" y="50" width="34" height="5" rx="2" fill="#3b4046"/>
+    <circle cx="26" cy="56" r="5" fill="#4a5056"/><circle cx="44" cy="56" r="5" fill="#4a5056"/>
+    <circle cx="124" cy="56" r="5" fill="#4a5056"/><circle cx="142" cy="56" r="5" fill="#4a5056"/>
+  </svg>`;
+}
+
+/* ---------- station ---------- */
+const ALL_IDS = TRUNKS.flatMap((t) => t.lines);
+document.getElementById("allBullets").innerHTML = ALL_IDS.map((id) => bulletHTML(id)).join("");
+const tracksEl = document.getElementById("tracks");
+TRUNKS.forEach((t) => {
+  const track = document.createElement("section");
+  track.className = "track";
+  track.setAttribute("aria-label", t.name + " trains");
+  track.innerHTML = `<div class="track-sign"><span class="bullets">${t.lines.map((id) => bulletHTML(id)).join("")}</span>
+    <span>${t.name}${t.id === "shut" ? "" : " <small>trunk line</small>"}</span></div><div class="rails"></div>`;
+  const rails = track.querySelector(".rails");
+  t.lines.forEach((id) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "train"; b.dataset.line = id;
+    b.style.setProperty("--c", t.color);
+    b.setAttribute("aria-pressed", "false");
+    b.setAttribute("aria-label", `${label(id)} train, ${LINES[id].name}`);
+    b.innerHTML = trainSVG(id);
+    b.addEventListener("click", () => openLine(id, b));
+    rails.appendChild(b);
+  });
+  tracksEl.appendChild(track);
+});
+
+/* ---------- data ---------- */
+let D = null;
+const keyOf = (id) => DATA_KEY[id] || id;
+const sum = (a) => a.reduce((s, v) => s + v, 0);
+
+/* ---------- line panel ---------- */
+const panel = document.getElementById("panel"), scrim = document.getElementById("scrim");
+let lastTrigger = null, openId = null;
+
+function openLine(id, trigger) {
+  const t = trunkOf(id), L = LINES[id];
+  openId = id;
+  lastTrigger = trigger || document.querySelector(`.train[data-line="${id}"]`);
+  document.querySelectorAll(".train").forEach((b) => b.setAttribute("aria-pressed", b.dataset.line === id));
+  panel.style.setProperty("--c", t.color);
+  const pb = document.getElementById("panelBullet");
+  pb.className = "bullet big" + (isYellow(t.color) ? " yellow" : "");
+  pb.style.setProperty("--b", t.color);
+  pb.textContent = label(id);
+  document.getElementById("panelTitle").textContent = (L.label ? "" : id + " train · ") + L.name;
+  document.getElementById("panelTrunk").textContent = t.id === "shut" ? "Shuttle service" : `${t.name} trunk line · ${division(id)}`;
+  document.getElementById("panelRoute").innerHTML = L.ends
+    .map((s, i) => `<div class="stop"><span class="dot"></span><span class="name"><small>${i ? "To" : "From"}</small>${s}</span></div>`).join("");
+  const siblings = t.lines.filter((x) => x !== id);
+  document.getElementById("panelFacts").innerHTML = `
+    <dt>Service</dt><dd>${L.type}</dd>
+    <dt>Runs</dt><dd>${L.runs}</dd>
+    <dt>Boroughs</dt><dd class="boroughs">${L.boroughs.map((b) => `<span>${b}</span>`).join("")}</dd>
+    <dt>Division</dt><dd>${division(id)}</dd>
+    ${siblings.length ? `<dt>Same track</dt><dd class="siblings">${siblings.map((s) => `<button type="button" data-go="${s}" aria-label="Show the ${label(s)} train">${bulletHTML(s)}</button>`).join("")}</dd>` : ""}`;
+  panel.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => openLine(b.dataset.go)));
+  renderLineData(id);
+  panel.classList.add("open"); scrim.classList.add("open");
+  panel.setAttribute("aria-hidden", "false");
+  panel.scrollTop = 0;
+  document.getElementById("closePanel").focus({ preventScroll: true });
+  if (location.hash !== "#line-" + id.toLowerCase()) history.replaceState(null, "", "#line-" + id.toLowerCase());
+}
+
+function renderLineData(id) {
+  const box = document.getElementById("panelData");
+  if (!D) { box.innerHTML = `<p class="fine">Loading delay data…</p>`; return; }
+  const k = keyOf(id), L = D.lines[k], t = trunkOf(id);
+  const ranked = Object.keys(D.lines).sort((a, b) => D.lines[b].last12 - D.lines[a].last12);
+  const rank = ranked.indexOf(k) + 1;
+  const sysCauses = D.causes.map((c) => sum(D.system[c].slice(-12)));
+  const sysTotal = sum(sysCauses), lineTotal = sum(L.causes12);
+  const order = D.causes.map((c, i) => i).sort((a, b) => L.causes12[b] - L.causes12[a]);
+  const together = (D.together[id] || []).filter(([x]) => LINES[x]);
+  const note = SHARED_NOTE[id] || (id.startsWith("S") && LINES[id].label ? "Shuttles run few trains, so they record few incidents." : "");
+  box.innerHTML = `
+    <div><h4>Delay incidents on this line</h4>
+      <div class="lstats">
+        <div><b>${fmt(L.last12 / 12)}</b><span>incidents a month, last 12 months</span></div>
+        <div><b>${chg(L.last12, L.prev12) || "–"}</b><span>vs. the 12 months before</span></div>
+        <div><b>${rank} of ${ranked.length}</b><span>lines, most incidents first</span></div>
+      </div></div>
+    <div><h4>Incidents per month since 2020</h4><div class="spark" id="spark" role="img" aria-label="Monthly incidents on this line since January 2020"></div></div>
+    <div><h4>What causes them</h4>
+      <div class="cbars">${order.map((i) => {
+        const c = D.causes[i], share = lineTotal ? (100 * L.causes12[i]) / lineTotal : 0, avg = (100 * sysCauses[i]) / sysTotal;
+        return `<div class="cbar" style="--k:${CAUSE[c].color}"><span>${CAUSE[c].name}</span>
+          <span class="track2"><span class="fill" style="width:${share}%"></span><span class="avg" style="left:${avg}%" title="All lines: ${Math.round(avg)}%"></span></span>
+          <span class="pct">${Math.round(share)}%</span></div>`;
+      }).join("")}</div>
+      <p class="fine" style="margin-top:8px">Share of this line's incidents in the last 12 months. The black tick marks the average for all lines.</p></div>
+    ${together.length ? `<div><h4>Often disrupted alongside</h4><div class="together">${together.map(([x, n]) =>
+      `<div>${bulletHTML(x)}<span>${fmt(n)} incidents affected both lines since 2020</span></div>`).join("")}</div></div>` : ""}
+    ${note ? `<p class="fine">${note}</p>` : ""}`;
+  drawSpark(document.getElementById("spark"), L.monthly, t.color);
+}
+
+function drawSpark(host, vals, color) {
+  const draw = () => {
+    host.querySelectorAll("svg").forEach((s) => s.remove());
+    const W = host.clientWidth, H = host.clientHeight;
+    if (W < 50) return;
+    const m = { t: 8, r: 6, b: 20, l: 34 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const max = niceMax(Math.max(...vals, 1));
+    const x = (i) => m.l + (i / (vals.length - 1)) * iw, y = (v) => m.t + ih - (v / max) * ih;
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+    [0, max / 2, max].forEach((v) => {
+      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: "var(--rule)" }));
+      svg.appendChild(svgEl("text", { x: m.l - 6, y: y(v) + 4, "text-anchor": "end" }, fmt(v)));
+    });
+    D.months.forEach((mo, i) => { if (mo.endsWith("-01") && (+mo.slice(0, 4)) % 2 === 0) svg.appendChild(svgEl("text", { x: x(i), y: H - 4, "text-anchor": i ? "middle" : "start" }, mo.slice(0, 4))); });
+    const line = vals.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join("");
+    svg.appendChild(svgEl("path", { d: `${line}L${x(vals.length - 1)} ${y(0)}L${x(0)} ${y(0)}Z`, fill: color, opacity: 0.15 }));
+    svg.appendChild(svgEl("path", { d: line, fill: "none", stroke: isYellow(color) ? "#b8940a" : color, "stroke-width": 2 }));
+    const last = vals.length - 1;
+    svg.appendChild(svgEl("circle", { cx: x(last), cy: y(vals[last]), r: 3.5, fill: "var(--ink)" }));
+    host.appendChild(svg);
+  };
+  draw();
+  if (host._ro) host._ro.disconnect();
+  host._ro = new ResizeObserver(draw); host._ro.observe(host);
+}
+
+function closeLine() {
+  panel.classList.remove("open"); scrim.classList.remove("open");
+  panel.setAttribute("aria-hidden", "true");
+  openId = null;
+  document.querySelectorAll(".train").forEach((b) => b.setAttribute("aria-pressed", "false"));
+  history.replaceState(null, "", location.pathname + location.search);
+  if (lastTrigger) lastTrigger.focus({ preventScroll: true });
+}
+document.getElementById("closePanel").addEventListener("click", closeLine);
+scrim.addEventListener("click", closeLine);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && panel.classList.contains("open")) closeLine(); });
+
+/* ---------- dashboard ---------- */
+const tipFor = (host) => {
+  let tip = host.querySelector(".tip");
+  if (!tip) { tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; host.appendChild(tip); }
+  return {
+    show(html, px, py) {
+      tip.innerHTML = html; tip.hidden = false;
+      tip.style.left = Math.min(Math.max(0, px + 14), host.clientWidth - tip.offsetWidth) + "px";
+      tip.style.top = Math.max(0, py - tip.offsetHeight - 10) + "px";
+    },
+    hide() { tip.hidden = true; },
+  };
+};
+const tipRows = (rows) => rows.map(([n, c, v]) => `<div class="r"><i style="background:${c}"></i><span>${n}</span><em>${v}</em></div>`).join("");
+
+function renderKpis() {
+  const last = D.months.slice(-12), lastMonth = D.months[D.months.length - 1];
+  const tot = (sl) => sum(D.causes.map((c) => sum(D.system[c].slice(sl[0], sl[1]))));
+  const now = tot([-12]), before = tot([-24, -12]);
+  const share = D.causes.map((c) => sum(D.system[c].slice(-12)) / now);
+  const top = share.indexOf(Math.max(...share));
+  const i22 = D.months.map((m, i) => (m.startsWith("2022") ? i : -1)).filter((i) => i >= 0);
+  const growth = D.causes.map((c) => (sum(D.system[c].slice(-12)) / 12) / (sum(i22.map((i) => D.system[c][i])) / i22.length) - 1);
+  const g = growth.indexOf(Math.max(...growth));
+  const multi = Math.round((100 * D.alerts.multi) / D.alerts.incidents);
+  document.getElementById("dashSub").textContent =
+    `Delay-causing incidents recorded by the MTA, January 2020 to ${MONTHS_LONG[+lastMonth.slice(5) - 1]} ${lastMonth.slice(0, 4)}. "Last 12 months" means ${monthName(last[0])} to ${monthName(lastMonth)}.`;
+  document.getElementById("kpis").innerHTML = `
+    <div class="kpi"><span class="lab">Incidents per month, last 12 months</span><span class="num">${fmt(now / 12)}</span><span class="sub">${chg(now, before)} vs. the 12 months before</span></div>
+    <div class="kpi" style="border-top:4px solid ${CAUSE[D.causes[top]].color}"><span class="lab">Most common cause</span><span class="num">${Math.round(share[top] * 100)}%</span><span class="sub">${CAUSE[D.causes[top]].name}</span></div>
+    <div class="kpi" style="border-top:4px solid ${CAUSE[D.causes[g]].color}"><span class="lab">Fastest-growing cause since 2022</span><span class="num">+${Math.round(growth[g] * 100)}%</span><span class="sub">${CAUSE[D.causes[g]].name}</span></div>
+    <div class="kpi"><span class="lab">Incidents that hit more than one line</span><span class="num">${multi}%</span><span class="sub">of ${fmt(D.alerts.incidents)} unplanned incidents in MTA service alerts</span></div>`;
+}
+
+const visible = new Set();
+function renderChips() {
+  D.causes.forEach((c) => visible.add(c));
+  const el = document.getElementById("chips");
+  el.innerHTML = D.causes.map((c) => `<button type="button" class="chip" aria-pressed="true" data-c="${c}" style="--k:${CAUSE[c].color}"><i></i>${CAUSE[c].name}</button>`).join("");
+  el.querySelectorAll(".chip").forEach((b) => b.addEventListener("click", () => {
+    const c = b.dataset.c;
+    if (visible.has(c) && visible.size > 1) visible.delete(c); else visible.add(c);
+    b.setAttribute("aria-pressed", visible.has(c));
+    drawMonths();
+  }));
+}
+
+function drawMonths() {
+  const host = document.getElementById("figMonths");
+  host.querySelectorAll("svg").forEach((s) => s.remove());
+  const W = host.clientWidth, H = host.clientHeight;
+  if (W < 200) return;
+  const n = D.months.length, shown = D.causes.filter((c) => visible.has(c));
+  const m = { t: 10, r: 10, b: 26, l: 46 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const max = niceMax(Math.max(...shown.flatMap((c) => D.system[c])));
+  const x = (i) => m.l + (i / (n - 1)) * iw, y = (v) => m.t + ih - (v / max) * ih;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Incidents per month by cause" });
+  for (let k = 0; k <= 4; k++) {
+    const v = (max / 4) * k;
+    svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: "var(--rule)" }));
+    svg.appendChild(svgEl("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, fmt(v)));
+  }
+  D.months.forEach((mo, i) => {
+    if (!mo.endsWith("-01")) return;
+    const yr = +mo.slice(0, 4);
+    if (W < 520 && yr % 2) return;
+    svg.appendChild(svgEl("text", { x: x(i), y: H - 6, "text-anchor": i ? "middle" : "start" }, yr));
+  });
+  shown.forEach((c) => {
+    const d = D.system[c].map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join("");
+    svg.appendChild(svgEl("path", { d, fill: "none", stroke: CAUSE[c].color, "stroke-width": 2.2, "stroke-linejoin": "round" }));
+  });
+  const cursor = svgEl("line", { y1: m.t, y2: m.t + ih, stroke: "var(--ink)", opacity: 0 });
+  svg.appendChild(cursor);
+  const hit = svgEl("rect", { x: m.l, y: m.t, width: iw, height: ih, fill: "transparent" });
+  const tip = tipFor(host);
+  hit.addEventListener("pointermove", (ev) => {
+    const r = svg.getBoundingClientRect();
+    const i = Math.max(0, Math.min(n - 1, Math.round(((ev.clientX - r.left - m.l) / iw) * (n - 1))));
+    cursor.setAttribute("x1", x(i)); cursor.setAttribute("x2", x(i)); cursor.setAttribute("opacity", 0.3);
+    const rows = shown.map((c) => [CAUSE[c].name, CAUSE[c].color, D.system[c][i]]).sort((a, b) => b[2] - a[2]).map(([a, b, v]) => [a, b, fmt(v)]);
+    tip.show(`<b>${monthName(D.months[i])}</b>${tipRows(rows)}`, ev.clientX - r.left, ev.clientY - r.top);
+  });
+  hit.addEventListener("pointerleave", () => { tip.hide(); cursor.setAttribute("opacity", 0); });
+  svg.appendChild(hit);
+  host.prepend(svg);
+}
+
+function drawShare() {
+  const host = document.getElementById("figShare");
+  host.querySelectorAll("svg").forEach((s) => s.remove());
+  const W = host.clientWidth, H = host.clientHeight;
+  if (W < 200) return;
+  const years = [...new Set(D.months.map((m) => m.slice(0, 4)))];
+  const lastYear = years[years.length - 1], partial = D.months.filter((m) => m.startsWith(lastYear)).length < 12;
+  const rows = years.map((yr) => D.causes.map((c) => sum(D.system[c].filter((v, i) => D.months[i].startsWith(yr)))));
+  const m = { t: 8, r: 6, b: 26, l: 40 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const y = (p) => m.t + ih - (p / 100) * ih;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Share of incidents by cause for each year" });
+  [0, 25, 50, 75, 100].forEach((p) => {
+    svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: y(p), y2: y(p), stroke: "var(--rule)" }));
+    svg.appendChild(svgEl("text", { x: m.l - 6, y: y(p) + 4, "text-anchor": "end" }, p + "%"));
+  });
+  const band = iw / years.length, bw = Math.min(46, band * 0.7);
+  const tip = tipFor(host);
+  years.forEach((yr, j) => {
+    const tot = sum(rows[j]), x0 = m.l + band * j + (band - bw) / 2;
+    let acc = 0;
+    rows[j].forEach((v, k) => {
+      const p = (100 * v) / tot;
+      svg.appendChild(svgEl("rect", { x: x0, y: y(acc + p), width: bw, height: Math.max(0, y(acc) - y(acc + p)), fill: CAUSE[D.causes[k]].color }));
+      acc += p;
+    });
+    svg.appendChild(svgEl("text", { x: x0 + bw / 2, y: H - 6, "text-anchor": "middle" }, W < 420 ? "'" + yr.slice(2) : yr + (yr === lastYear && partial ? "*" : "")));
+    const hit = svgEl("rect", { x: m.l + band * j, y: m.t, width: band, height: ih, fill: "transparent" });
+    hit.addEventListener("pointermove", (ev) => {
+      const r = svg.getBoundingClientRect();
+      const list = D.causes.map((c, k) => [CAUSE[c].name, CAUSE[c].color, Math.round((100 * rows[j][k]) / tot) + "%"]).reverse();
+      tip.show(`<b>${yr}${yr === lastYear && partial ? " (partial year)" : ""}</b>${tipRows(list)}`, ev.clientX - r.left, ev.clientY - r.top);
+    });
+    hit.addEventListener("pointerleave", () => tip.hide());
+    svg.appendChild(hit);
+  });
+  host.prepend(svg);
+  document.getElementById("shareLegend").innerHTML = D.causes.map((c) => `<span style="--k:${CAUSE[c].color}"><i></i>${CAUSE[c].name}</span>`).join("");
+}
+
+// one station line per data line, so the ranking matches what riders see
+const RANK_IDS = ["1", "2", "3", "4", "5", "6", "7", "A", "C", "E", "B", "D", "F", "M", "G", "J", "L", "N", "Q", "R", "S42", "SF", "SR"];
+const RANK_LABEL = { J: "J/Z", N: "N/W" };
+function drawRank() {
+  const ci = document.getElementById("rankCause").value;
+  const val = (id) => { const L = D.lines[keyOf(id)]; return ci === "all" ? L.last12 : L.causes12[+ci]; };
+  // the year-on-year change is only shown for all causes combined
+  const prevVal = (id) => (ci === "all" ? D.lines[keyOf(id)].prev12 : null);
+  const ids = RANK_IDS.slice().sort((a, b) => val(b) - val(a));
+  const max = Math.max(...ids.map(val), 1);
+  document.getElementById("rank").innerHTML = ids.map((id) => {
+    const v = val(id), p = prevVal(id), c = trunkOf(id).color;
+    return `<button type="button" data-line="${id}" style="--c:${c}" aria-label="Open the ${RANK_LABEL[id] || label(id)} line">
+      ${bulletHTML(id)}<span class="bar" style="width:${(100 * v) / max}%"></span>
+      <span class="val">${fmt(v / 12)}</span><span class="chg-cell">${p ? chg(v, p) : ""}</span></button>`;
+  }).join("");
+  document.querySelectorAll("#rank button").forEach((b) => b.addEventListener("click", () => openLine(b.dataset.line)));
+}
+
+function renderGloss() {
+  document.getElementById("gloss").innerHTML = D.causes.map((c) =>
+    `<div style="--k:${CAUSE[c].color}"><i></i><dt>${CAUSE[c].name}</dt><dd>${CAUSE[c].desc}</dd></div>`).join("");
+}
+
+function setupControls() {
+  document.getElementById("rankCause").innerHTML = `<option value="all">All causes</option>` +
+    D.causes.map((c, i) => `<option value="${i}">${CAUSE[c].name}</option>`).join("");
+  document.getElementById("rankCause").addEventListener("change", drawRank);
+  const sel = document.getElementById("lineSelect");
+  sel.innerHTML = `<option value="">Choose a line</option>` + ALL_IDS.map((id) => `<option value="${id}">${label(id)} · ${LINES[id].name}</option>`).join("");
+  sel.addEventListener("change", () => { if (sel.value) openLine(sel.value, sel); sel.value = ""; });
+}
+
+fetch("data.json").then((r) => r.json()).then((data) => {
+  D = data;
+  renderKpis(); renderChips(); setupControls(); renderGloss();
+  drawMonths(); drawShare(); drawRank();
+  const ro = new ResizeObserver(() => { drawMonths(); drawShare(); });
+  ro.observe(document.getElementById("figMonths")); ro.observe(document.getElementById("figShare"));
+  if (openId) renderLineData(openId);
+}).catch(() => {
+  document.getElementById("kpis").innerHTML = `<div class="kpi"><span class="lab">The delay data could not be loaded. Reload the page to try again.</span></div>`;
+});
+
+/* ---------- trains pulling into the station ---------- */
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+function arrive(track, delay = 0) {
+  if (reduceMotion.matches) return;
+  const trains = [...track.querySelectorAll(".train")], n = trains.length;
+  trains.forEach((t, i) => {
+    t.getAnimations().forEach((a) => a.cancel());
+    const start = -(t.offsetLeft + t.offsetWidth + 40);
+    t.animate([{ transform: `translateX(${start}px)` }, { transform: "translateX(6px)", offset: 0.86 }, { transform: "translateX(0)" }],
+      { duration: 1700, delay: delay + (n - 1 - i) * 380, easing: "cubic-bezier(.22,.61,.36,1)", fill: "backwards" });
+  });
+}
+const tracks = [...document.querySelectorAll(".track")];
+const onScreen = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+const seen = new WeakSet();
+tracks.filter(onScreen).forEach((t, k) => { seen.add(t); arrive(t, 250 + k * 300); });
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((e) => { if (e.isIntersecting && !seen.has(e.target)) { seen.add(e.target); arrive(e.target, 100); io.unobserve(e.target); } });
+}, { threshold: 0.35 });
+tracks.forEach((t) => { if (!seen.has(t)) io.observe(t); });
+document.getElementById("replay").addEventListener("click", () => tracks.filter(onScreen).forEach((t, k) => arrive(t, k * 300)));
+
+function fromHash() {
+  const m = location.hash.match(/^#line-([a-z0-9]+)$/i);
+  const id = m && Object.keys(LINES).find((k) => k.toLowerCase() === m[1].toLowerCase());
+  if (id) openLine(id);
+}
+window.addEventListener("hashchange", fromHash);
+fromHash();
+}
+</script>
+</body>
+</html>

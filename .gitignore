@@ -1,0 +1,8 @@
+.DS_Store
+.ipynb_checkpoints/
+__pycache__/
+.RData
+.Rhistory
+
+# too large for GitHub (140 MB); download from data.ny.gov/d/7kct-peq7
+data/MTA_Service_Alerts.csv
