@@ -64,4 +64,4 @@ Then open http://localhost:8000.
 
 ## AI assistance
 
-We used an AI assistant to help write code for our charts, build the website, and draft explanations. We chose the research questions and visuals, checked the outputs against the data, and wrote the interpretations.
+We used an AI assistant to help write code for our charts and build the website. We chose the research questionsand visuals, checked the outputs against the data, and wrote the interpretations.
