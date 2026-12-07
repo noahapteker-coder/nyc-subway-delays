@@ -4,7 +4,7 @@ A STAT 5702 (Exploratory Data Analysis and Visualization) final project that use
 
 The project has two main parts:
 
-- **The website** ([`docs/`](docs/)): an interactive subway station where each train opens its line's delay record, plus a dashboard of incidents by cause and by line. It can be served with GitHub Pages.
+- **The website**, live at **[whythetrainislate.netlify.app](https://whythetrainislate.netlify.app/)**: an interactive subway station where each train opens its line's delay record, plus a dashboard of incidents by cause and by line and a link to the full report. Its files are in [`docs/`](docs/), and Netlify redeploys it whenever `main` changes.
 - **The report** ([`report/final-report.pdf`](report/final-report.pdf)): the full write-up of our research questions, figures, findings and limitations.
 
 The notebook in `notebooks/` is a working sandbox where we explored the data and drafted figures.
@@ -29,7 +29,7 @@ Both are published by the Metropolitan Transportation Authority on the New York 
 
 ```
 data/        incident counts (the service alerts CSV is downloaded separately)
-docs/        the website: index.html, data.json, and build_data.py
+docs/        the website (index.html, data.json, build_data.py, final-report.pdf), published by Netlify
 notebooks/   sandbox notebook for exploring the data and drafting figures
 report/      project proposal and final report
 ```
