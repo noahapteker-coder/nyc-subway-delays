@@ -32,6 +32,7 @@ data/        incident counts (the service alerts CSV is downloaded separately)
 docs/        the website: index.html, data.json, and build_data.py
 notebooks/   sandbox notebook for exploring the data and drafting figures
 report/      project proposal and final report
+sql/         SQLite version of the pipeline: schema, loader, data checks, analysis queries
 ```
 
 ## The sandbox notebook
@@ -53,6 +54,29 @@ python3 -m http.server 8000 --directory docs
 ```
 
 Then open http://localhost:8000.
+
+## SQL version of the analysis
+
+The `sql/` folder rebuilds the analysis in SQLite, using only the Python standard library.
+
+```bash
+python3 sql/load.py data/subway_incidents.csv data/MTA_Service_Alerts.csv
+python3 sql/validate.py
+python3 sql/run_queries.py
+```
+
+- **`schema.sql`** defines two layers. The raw tables hold the CSVs as loaded; the clean tables drop placeholder rows, add year and month keys, and split each service alert into one row per affected subway line.
+- **`load.py`** builds `data/subway.db` (about 5 seconds) and runs data-quality checks: no negative or missing values, one row per month, line, day type and category, and no gaps in the monthly series.
+- **`validate.py`** checks that the SQL results match the pandas pipeline's `docs/data.json` exactly: monthly totals for every cause and every line, and the multi-line alert counts.
+- **`queries/`** holds the main findings as SQL, using CTEs, window functions and a self-join:
+
+| Query | Question |
+|---|---|
+| `01_monthly_avg_by_cause.sql` | Average incidents per month by cause and year, with each cause's share |
+| `02_totals_vs_mix.sql` | Totals stayed flat while equipment, crew and operating shares shifted |
+| `03_equipment_share_by_line.sql` | Does the rise in equipment problems hold on individual lines? |
+| `04_multi_line_incidents.sql` | How often one incident affects more than one line (about 42%) |
+| `05_lines_disrupted_together.sql` | Which line pairs are disrupted together most often |
 
 ## Limitations
 
