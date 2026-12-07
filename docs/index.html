@@ -72,6 +72,9 @@ button, select { font: inherit; }
   padding: 8px 14px; font: 600 13px/1 var(--f-display);
 }
 .pill-btn:hover { background: var(--ink); color: var(--panel); }
+a.pill-btn { text-decoration: none; flex: none; }
+.card.report { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; border-top: 4px solid var(--edge); }
+.card.report > div { flex: 1 1 320px; display: grid; gap: 6px; }
 @media (prefers-reduced-motion: reduce) { #replay { display: none; } }
 
 /* platform */
@@ -226,7 +229,7 @@ footer a { color: inherit; }
   <div class="wrap">
     <div>
       <h1>Why the Train Is Late</h1>
-      <nav aria-label="Sections"><a href="#platform">Trains</a><a href="#dashboard">Delay dashboard</a></nav>
+      <nav aria-label="Sections"><a href="#platform">Trains</a><a href="#dashboard">Delay dashboard</a><a href="#report">Full report</a></nav>
     </div>
     <div class="all" id="allBullets" aria-hidden="true"></div>
   </div>
@@ -287,6 +290,14 @@ footer a { color: inherit; }
       <h3>What the causes mean</h3>
       <dl class="gloss" id="gloss"></dl>
       <p class="note">These are the MTA's six reporting categories, described here in general terms. An incident is one event that delayed trains; the data does not say how long each delay lasted or how many riders it affected.</p>
+    </div>
+
+    <div class="card report" id="report">
+      <div>
+        <h3>Read the full report</h3>
+        <p class="note">Our complete analysis: research questions and hypotheses, every figure, how the findings compare with claims from the Governor's office, the State Comptroller and news coverage, the West 4 St outage case study, and the limits of the data.</p>
+      </div>
+      <a class="pill-btn" href="final-report.pdf" target="_blank" rel="noopener">Open the report (PDF)</a>
     </div>
   </section>
 </main>
